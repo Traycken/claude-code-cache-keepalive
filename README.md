@@ -6,7 +6,7 @@
 
 ## The problem
 
-Every message in Claude Code sends the whole conversation again. Prompt caching makes that cheap, as long as the cached copy is still alive. In our sessions, on a Claude subscription, cache entries were written with a **1-hour** lifetime. If you come back after more than an hour, the next message has to write most of the context to the cache again.
+Every message in Claude Code sends the whole conversation again. Prompt caching makes that cheap, as long as the cached copy is still alive. In our sessions, on a Claude Pro subscription, cache entries were written with a **1-hour** lifetime. If you come back after more than an hour, the next message has to write most of the context to the cache again.
 
 [Anthropic's documentation](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) says that a cache entry's lifetime is refreshed, at no additional cost, each time it is used. So any request that reuses the same prefix should restart the clock. The open question was whether a `/btw` side question really reuses the *main conversation's* cache entry, or only looks like it does.
 
@@ -88,7 +88,8 @@ If you get a different result, please open an issue with the script's output, yo
 ## Limits
 
 - One run, with one refreshed session and one control.
-- Claude Code 2.1.357 on Windows, Claude Opus 5.6, one subscription account, December 2026.
+- Claude Code 2.1.357 on Windows, Claude Opus 5.6, December 2026.
+- Tested only on a Claude **Pro** subscription, with one account. Other plans and API keys were not tested, and their cache lifetime may differ.
 - A single refresh was tested. Chaining several should work the same way, but we did not measure it over several hours.
 - The location and format of Claude Code's session files are internal details and can change in any version. So can the way `/btw` builds its request.
 - Cache behavior is decided on the server and can change without notice.
