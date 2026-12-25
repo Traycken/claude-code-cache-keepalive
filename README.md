@@ -93,3 +93,7 @@ If you get a different result, please open an issue with the script's output, yo
 - A single refresh was tested. Chaining several should work the same way, but we did not measure it over several hours.
 - The location and format of Claude Code's session files are internal details and can change in any version. So can the way `/btw` builds its request.
 - Cache behavior is decided on the server and can change without notice.
+
+## License
+
+[MIT](LICENSE)
