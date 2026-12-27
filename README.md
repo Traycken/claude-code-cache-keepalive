@@ -1,8 +1,8 @@
 # Keeping Claude Code's prompt cache warm with `/btw`
 
-**Result: it works, in one controlled test.** A one-word `/btw` side question, sent before the one-hour prompt cache expired, kept the main conversation's cache alive past its original expiry. After 76 minutes, the refreshed conversation read back 99.9% of its context from cache. The identical setup without the refresh had to write 77% of its context again.
+**Result: it works, on Opus, Sonnet and Haiku.** A one-word `/btw` side question, sent before the one-hour prompt cache expired, kept the main conversation's cache alive past its original expiry. After 76 minutes, the refreshed conversation read back 99.9% of its context from cache. The identical setup without the refresh had to write 77% of its context again. That first test used Claude Opus 5.6; a [second test](#second-test-sonnet-and-haiku) gave the same result on Claude Sonnet 5.6 and Claude Haiku 5.5.
 
-> Unofficial. Not affiliated with or endorsed by Anthropic. This is one test on one machine; see [Limits](#limits).
+> Unofficial. Not affiliated with or endorsed by Anthropic. These are two small tests on one machine; see [Limits](#limits).
 
 ## The problem
 
@@ -62,6 +62,26 @@ The estimate assumes A would have kept only the same 15,316 shared tokens as B. 
 
 These are API prices. We did not measure how cache reads and writes count against subscription usage limits.
 
+## Second test: Sonnet and Haiku
+
+Six new sessions on 27 December 2026, at `medium` effort: for each model, two refreshed sessions and one control. Each received a different generated text, for about 35k tokens of context. The refreshed sessions got one side question at 50 minutes. The final message, "reply with just ok", was sent after 76 minutes in the controls and 78 minutes in the refreshed sessions.
+
+| Session | Refreshed | Cache read | Cache written | Read from cache | Cost of the final message |
+|---|---|---:|---:|---:|---:|
+| Sonnet 5.6, no. 1 | yes | 34,824 | 51 | **99.8%** | $0.004 |
+| Sonnet 5.6, no. 2 | yes | 34,800 | 51 | **99.8%** | $0.004 |
+| Sonnet 5.6, control | no | 4,220 | 30,733 | **12.1%** | $0.123 |
+| Haiku 5.5, no. 1 | yes | 35,153 | 74 | **99.8%** | $0.0004 |
+| Haiku 5.5, no. 2 | yes | 35,144 | 74 | **99.8%** | $0.0004 |
+| Haiku 5.5, control | no | 4,397 | 30,698 | **12.5%** | $0.006 |
+
+Costs use API list prices for December 2026 and exclude the few output tokens. The message after the break cost about 33 times less on Sonnet and 17 times less on Haiku, although on Haiku the amount saved is tiny.
+
+Two differences from the first test:
+
+- **Side questions were sent by a script**, through Claude Code's non-interactive mode (a `side_question` control request) instead of typing `/btw` in the terminal. Their own cache usage was not recorded, so the evidence is the final message.
+- **The sessions were interrupted.** After the refreshes and before the final messages, the test script was stopped because the PC was low on memory. All six conversations, controls included, were reopened with `--resume` for the final message.
+
 ## Practical advice
 
 - **Refresh before expiry, not after.** Once the entry is gone, the `/btw` itself pays for writing the context again.
@@ -87,8 +107,9 @@ If you get a different result, please open an issue with the script's output, yo
 
 ## Limits
 
-- One run, with one refreshed session and one control.
-- Claude Code 2.1.357 on Windows, Claude Opus 5.6, December 2026.
+- Small samples: one refreshed session and one control on Opus, two refreshed sessions and one control each on Sonnet and Haiku.
+- Claude Code 2.1.357 (Opus test) and 2.1.358 (Sonnet and Haiku test) on Windows, December 2026.
+- Effort levels were not compared. The second test used `medium` only.
 - Tested only on a Claude **Pro** subscription, with one account. Other plans and API keys were not tested, and their cache lifetime may differ.
 - A single refresh was tested. Chaining several should work the same way, but we did not measure it over several hours.
 - The location and format of Claude Code's session files are internal details and can change in any version. So can the way `/btw` builds its request.
